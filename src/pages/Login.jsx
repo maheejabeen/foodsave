@@ -4,18 +4,34 @@ import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
+import API from '../utils/api';
 
 const Login = () => {
   const { login } = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '', role: 'donor' });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
+    setError('');
+    try {
+      const response = await API.post('/auth/login', {
+        email: formData.email,
+        password: formData.password
+      });
+      const data = response.data.data;
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('userId', data.id);
+      localStorage.setItem('userRole', data.role);
       login(formData.email, formData.password, formData.role);
-    }, 500);
+    } catch (err) {
+      setError('Invalid email or password. Please try again.');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const roles = [
@@ -34,6 +50,12 @@ const Login = () => {
         <h2 className="text-3xl font-bold text-text-primary mb-2">Welcome Back</h2>
         <p className="text-text-secondary">Sign in to your FoodSaver account</p>
       </div>
+
+      {error && (
+        <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>

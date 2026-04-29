@@ -4,6 +4,7 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
 import TopNavbar from '../components/TopNavbar';
+import API from '../utils/api';
 
 const DonateFood = () => {
   const navigate = useNavigate();
@@ -17,13 +18,30 @@ const DonateFood = () => {
     notes: '',
   });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
+    setError('');
+    try {
+      const userId = localStorage.getItem('userId') || 2;
+      await API.post(`/food?donorId=${userId}`, {
+        foodName: formData.foodItem,
+        quantity: formData.quantity,
+        category: formData.category,
+        expiryDate: formData.expiryDate,
+        pickupAddress: formData.pickupAddress,
+        description: formData.notes,
+        unit: 'kg'
+      });
       navigate('/confirmation');
-    }, 1000);
+    } catch (err) {
+      setError('Failed to submit donation. Please try again.');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -37,6 +55,11 @@ const DonateFood = () => {
       <div className="p-4 sm:p-6 lg:p-8">
         <div className="max-w-3xl mx-auto">
           <Card>
+            {error && (
+              <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+                {error}
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Input
@@ -46,10 +69,9 @@ const DonateFood = () => {
                   onChange={(e) => setFormData({ ...formData, foodItem: e.target.value })}
                   required
                 />
-
                 <Input
                   label="Quantity"
-                  placeholder="e.g., 5 kg"
+                  placeholder="e.g., 5"
                   value={formData.quantity}
                   onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
                   required
