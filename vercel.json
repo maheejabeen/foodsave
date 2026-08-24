@@ -1,0 +1,5 @@
+{
+  "buildCommand": "cd foodsave && npm install && npm run build",
+  "outputDirectory": "foodsave/build",
+  "installCommand": "echo skip"
+}
