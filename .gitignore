@@ -1,0 +1,26 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# React build
+foodsave/build/
+foodsave/node_modules/
+
+# Spring Boot
+backend/target/
+*.jar
+*.war
+
+# Eclipse
+.classpath
+.project
+.settings/
+.factorypath
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
